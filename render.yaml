@@ -1,0 +1,19 @@
+# Render blueprint: one web service that runs the API and serves the React build.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+# It will ask for DATABASE_URL (the Neon connection string).
+services:
+  - type: web
+    name: sweety
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client
+    startCommand: cd server && npm run db:setup && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

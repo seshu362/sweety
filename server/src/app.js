@@ -1,5 +1,7 @@
 ﻿const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 require('dotenv').config({ quiet: true });
 
 const authRoutes = require('./routes/auth');
@@ -20,6 +22,20 @@ app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/doctor', doctorRoutes);
+
+// in production the server also serves the built react app (client/dist),
+// so the whole app runs on one url
+const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  // any other page (like /reports) -> index.html, react router handles it
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(clientDist, 'index.html'));
+    }
+    next();
+  });
+}
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });

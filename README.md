@@ -61,7 +61,7 @@ you just don't get the cache and the reminder job). On Windows I used
 [Memurai](https://www.memurai.com/) as Redis.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/seshu362/sweety.git
 cd sweety
 
 cd server

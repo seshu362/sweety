@@ -5,6 +5,12 @@ and see daily, month-to-date and monthly reports.
 
 **Stack:** Node.js + Express, PostgreSQL, React (Vite). Redis + BullMQ for the bonus parts.
 
+**Live demo:** https://sweety-5ifn.onrender.com
+(free hosting, the first load can take ~50 seconds while the server wakes up)
+
+- Patient login: `demo@sweety.com` / `demo1234`
+- Doctor login: `doctor@sweety.com` / `doctor1234`
+
 ## Features
 
 **Required**

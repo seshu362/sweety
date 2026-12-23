@@ -11,16 +11,22 @@ async function setup(connectionString) {
   const url = new URL(connectionString);
   const dbName = url.pathname.slice(1);
 
-  // connect to the default "postgres" database to create ours
+  // connect to the default "postgres" database to create ours.
+  // on hosted databases (Neon, Render...) the database already exists and
+  // this step may not be allowed, so if it fails we just go on.
   url.pathname = '/postgres';
   const admin = new Client({ connectionString: url.toString() });
-  await admin.connect();
-  const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [dbName]);
-  if (exists.rows.length === 0) {
-    await admin.query(`CREATE DATABASE "${dbName}"`);
-    console.log(`Created database ${dbName}`);
+  try {
+    await admin.connect();
+    const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [dbName]);
+    if (exists.rows.length === 0) {
+      await admin.query(`CREATE DATABASE "${dbName}"`);
+      console.log(`Created database ${dbName}`);
+    }
+  } catch (err) {
+    console.log(`Could not check/create database ${dbName} (${err.message}), trying to use it as is`);
   }
-  await admin.end();
+  await admin.end().catch(() => {});
 
   const client = new Client({ connectionString });
   await client.connect();
